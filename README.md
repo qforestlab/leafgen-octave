@@ -19,7 +19,9 @@ See the example config file for details on the parameters.
 
 ### Docker usage
 
-`docker run --rm -ti leafgen:1.4.0 bash`
+`docker run --rm -ti ghcr.io/qforestlab/leafgen:latest bash`
+
+The image is published to GitHub Container Registry on pushes to `main` and for version tags (`v*`). Each push publishes a `latest` tag; version-tag pushes also publish the matching version tag.
 
 
 ## Changes
