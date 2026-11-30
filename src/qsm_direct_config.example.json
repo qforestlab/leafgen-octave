@@ -1,0 +1,32 @@
+{
+  "qsmInputFile": "example-data/ExampleQSM.mat",
+  "leafProperties": {
+    "vertices": [
+      [0.0, 0.0, 0.0],
+      [-0.04, 0.02, 0.0],
+      [0.0, 0.10, 0.0],
+      [0.04, 0.02, 0.0]
+    ],
+    "triangles": [
+      [1, 2, 3],
+      [1, 3, 4]
+    ],
+    "petioleLengthLimits": [0.08, 0.10]
+  },
+  "targetDistributions": {
+    "dTypeLADDh": "beta",
+    "pLADDh": [6, 2],
+    "dTypeLADDd": "beta",
+    "pLADDd": [3, 1],
+    "dTypeLADDc": "vonmises",
+    "pLADDc": [0.7853981633974483, 0.2],
+    "dTypeLODinc": "dewit",
+    "pLODinc": [1, 2],
+    "dTypeLODaz": "uniform",
+    "pLODaz": [],
+    "dTypeLSD": "normal",
+    "pLSD": [0.014, 0.0000000625]
+  },
+  "totalLeafArea": 60,
+  "outputLeavesFile": "leaves_export.obj"
+}
