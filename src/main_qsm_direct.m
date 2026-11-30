@@ -53,11 +53,6 @@ TargetDistributions.fun_pLODaz = @(h,d,c) [];
 TargetDistributions.dTypeLSD = 'normal';
 TargetDistributions.fun_pLSD = @(h,d,c) [0.014 0.00025^2];
 
-% Visualize the target distributions
-visualize_target_distributions(TargetDistributions,[0 0 0]);
-
-%% Set the target leaf area
-
 totalLeafArea = 60;
 
 %% Generate foliage on QSM
@@ -65,44 +60,6 @@ totalLeafArea = 60;
 [Leaves,QSMbc] = generate_foliage_qsm_direct(QSM,TargetDistributions, ...
                                              LeafProperties,totalLeafArea);
 
-##%% Visualize the generated foliage with the QSM
-##
-##% Initialize figure
-##figure, clf, hold on
-##
-##% Plot leaves
-##hLeaf = Leaves.plot_leaves();
-##
-##% Set leaf color
-##set(hLeaf,'FaceColor',[0 150 0]./255,'EdgeColor','none');
-##
-##% Plot QSM
-##hQSM = QSMbc.plot_model();
-##
-##% Set bark color
-##set(hQSM,'FaceColor',[150 100 50]./255,'EdgeColor','none');
-##
-##% Set figure properties
-##hold off;
-##axis equal;
-##xlabel('x')
-##ylabel('y')
-##zlabel('z')
-##
-##%% Plot LADD marginal distributions
-##
-##plot_LADD_h_QSM(QSMbc,Leaves,TargetDistributions);
-##plot_LADD_d_QSM(QSMbc,Leaves,TargetDistributions);
-##plot_LADD_c_QSM(QSMbc,Leaves,TargetDistributions);
-##
-##%% Plot LOD marginal distributions
-##
-##plot_LOD_inc_QSM(QSMbc,Leaves);
-##plot_LOD_az_QSM(QSMbc,Leaves);
-##
-##%% Plot LSD
-##
-##plot_LSD_QSM(QSMbc,Leaves);
 
 %% Export leaves and QSM in OBJ-format
 
