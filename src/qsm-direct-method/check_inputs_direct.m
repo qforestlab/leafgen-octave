@@ -75,7 +75,7 @@ dTypeH  = TargetDistributions.dTypeLADDh;
 pLADDh = TargetDistributions.pLADDh;
 if ~any(strcmp(dTypeH,{'uniform','polynomial','polynomialmixture', ...
         'weibull','weibullmixture','beta','betamixture','qsm'}))
-    error("LADD height distribution type not recognized.")
+    error('LADD height distribution type not recognized.')
 end
 switch dTypeH
     case 'uniform'
@@ -83,8 +83,8 @@ switch dTypeH
     case 'polynomial'
         % Assure that the polynomial gets only nonnegative values
         if any(polyval(pLADDh,0:0.001:1) < 0)
-            error("TargetDistributions relative height polynomial gets"...
-                  +" negative values on the interval [0,1].")
+            error(['TargetDistributions relative height polynomial gets' ...
+                   ' negative values on the interval [0,1].'])
         end
     case 'polynomialmixture'
         % Pick polynomial coefficients and weight
@@ -97,49 +97,49 @@ switch dTypeH
                        + (1-w)*polyval(p2,xx);
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDh mixture model weight is"...
-                  +" not on the interval [0,1].")
+            error(['TargetDistributions.pLADDh mixture model weight is' ...
+                   ' not on the interval [0,1].'])
         end
         % Assure that the polynomial gets only nonnegative values
         if any(mmPolyValues < 0)
-            error("TargetDistributions relative height polynomial gets"...
-                  +" negative values on the interval [0,1].")
+            error(['TargetDistributions relative height polynomial gets' ...
+                   ' negative values on the interval [0,1].'])
         end
     case 'weibull'
         % Assure that both parameters are positive
         if any(pLADDh <= 0)
-            error("TargetDistributions.pLADDh all elements have to be"...
-                  +" positive for truncated Weibull distribution.")
+            error(['TargetDistributions.pLADDh all elements have to be' ...
+                   ' positive for truncated Weibull distribution.'])
         end
     case 'weibullmixture'
         % Assure that all Weibull parameters are positive
         if any(pLADDh(1:4) <= 0)
-            error("TargetDistributions.pLADDh all elements have to be"...
-                  +" positive for truncated Weibull distribution.")
+            error(['TargetDistributions.pLADDh all elements have to be' ...
+                   ' positive for truncated Weibull distribution.'])
         end
         w = pLADDh(5); % mixture model weight
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDh mixture model weight is"...
-                  +" not on the interval [0,1].")
+            error(['TargetDistributions.pLADDh mixture model weight is' ...
+                   ' not on the interval [0,1].'])
         end
     case 'beta'
         % Assure that both parameters are positive
         if any(pLADDh <= 0)
-            error("TargetDistributions.pLADDh all elements have to be"...
-                  +" positive for beta distribution.")
+            error(['TargetDistributions.pLADDh all elements have to be' ...
+                   ' positive for beta distribution.'])
         end
     case 'betamixture'
         % Assure that all beta parameters are positive
         if any(pLADDh(1:4) <= 0)
-            error("TargetDistributions.pLADDh all elements have to be"...
-                  +" positive for beta distribution.")
+            error(['TargetDistributions.pLADDh all elements have to be' ...
+                   ' positive for beta distribution.'])
         end
         w = pLADDh(5); % mixture model weight
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDh mixture model weight is"...
-                  +" not on the interval [0,1].")
+            error(['TargetDistributions.pLADDh mixture model weight is' ...
+                   ' not on the interval [0,1].'])
         end
     case 'qsm'
         % parameters have no effect for height-wise qsm-based distribution
@@ -149,7 +149,7 @@ dTypeD  = TargetDistributions.dTypeLADDd;
 pLADDd = TargetDistributions.pLADDd;
 if ~any(strcmp(dTypeD,{'uniform','polynomial','polynomialmixture', ...
         'weibull','weibullmixture','beta','betamixture','qsm'}))
-    error("LADD distance from stem distribution type not recognized.")
+    error('LADD distance from stem distribution type not recognized.')
 end
 switch dTypeD
     case 'uniform'
@@ -157,9 +157,9 @@ switch dTypeD
     case 'polynomial'
         % Assure that the polynomial gets only nonnegative values
         if any(polyval(pLADDd,0:0.001:1) < 0)
-            error("TargetDistributions relative distance along"...
-                  +" subbranch polynomial gets negative values on the"...
-                  +" interval [0,1].")
+            error(['TargetDistributions relative distance along' ...
+                   ' subbranch polynomial gets negative values on the' ...
+                   ' interval [0,1].'])
         end
     case 'polynomialmixture'
         % Pick polynomial coefficients and weight
@@ -172,50 +172,50 @@ switch dTypeD
                        + (1-w)*polyval(p2,xx);
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDd mixture model weight is"...
-                  +" not on the interval [0,1].")
+            error(['TargetDistributions.pLADDd mixture model weight is' ...
+                   ' not on the interval [0,1].'])
         end
         % Assure that the polynomial gets only nonnegative values
         if any(mmPolyValues < 0)
-            error("TargetDistributions relative distance along"...
-                  +" subbranch polynomial gets negative values on the"...
-                  +" interval [0,1].")
+            error(['TargetDistributions relative distance along' ...
+                   ' subbranch polynomial gets negative values on the' ...
+                   ' interval [0,1].'])
         end
     case 'weibull'
         % Assure that both parameters are positive
         if any(pLADDd <= 0)
-            error("TargetDistributions.pLADDd all elements have to be"...
-                  +" positive for truncated Weibull distribution.")
+            error(['TargetDistributions.pLADDd all elements have to be' ...
+                   ' positive for truncated Weibull distribution.'])
         end
     case 'weibullmixture'
         % Assure that all Weibull parameters are positive
         if any(pLADDd(1:4) <= 0)
-            error("TargetDistributions.pLADDd all elements have to be"...
-                  +" positive for truncated Weibull distributions.")
+            error(['TargetDistributions.pLADDd all elements have to be' ...
+                   ' positive for truncated Weibull distributions.'])
         end
         w = pLADDd(5); % mixture model weight
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDd mixture model weight is"...
-                  +" not on the interval [0,1].")
+            error(['TargetDistributions.pLADDd mixture model weight is' ...
+                   ' not on the interval [0,1].'])
         end
     case 'beta'
         % Assure that both parameters are positive
         if any(pLADDd <= 0)
-            error("TargetDistributions.pLADDd all elements have to be"...
-                  +" positive for beta distribution.")
+            error(['TargetDistributions.pLADDd all elements have to be' ...
+                   ' positive for beta distribution.'])
         end
     case 'betamixture'
         % Assure that all beta parameters are positive
         if any(pLADDd(1:4) <= 0)
-            error("TargetDistributions.pLADDd all elements have to be"...
-                  +" positive for beta distributions.")
+            error(['TargetDistributions.pLADDd all elements have to be' ...
+                   ' positive for beta distributions.'])
         end
         w = pLADDd(5); % mixture model weight
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDd mixture model weight is"...
-                  +" not on the interval [0,1].")
+            error(['TargetDistributions.pLADDd mixture model weight is' ...
+                   ' not on the interval [0,1].'])
         end
     case 'qsm'
         % If pLADDd is left empty [], the default setting is used for
@@ -223,9 +223,9 @@ switch dTypeD
         if ~isempty(pLADDd)
             % Check that the parameter is a scalar on the interval [0,10]
             if any([~isscalar(pLADDd), pLADDd<0, pLADDd>10])
-                error("When using qsm-based LADD, the" + ...
-                      " TargetDistribution.pLADDd has to be a" + ...
-                      " scalar value between 0 and 10.")
+                error(['When using qsm-based LADD, the' ...
+                       ' TargetDistribution.pLADDd has to be a' ...
+                       ' scalar value between 0 and 10.'])
             end
         end
 end
@@ -233,7 +233,7 @@ end
 dTypeC  = TargetDistributions.dTypeLADDc;
 pLADDc = TargetDistributions.pLADDc;
 if ~any(strcmp(dTypeC,{'uniform','vonmises','vonmisesmixture','qsm'}))
-    error("LADD compass direction distribution type not recognized.")
+    error('LADD compass direction distribution type not recognized.')
 end
 switch dTypeC
     case 'uniform'
@@ -241,24 +241,24 @@ switch dTypeC
     case 'vonmises'
         % Assure that the second parameter is positive
         if pLADDc(2) <= 0
-            error("TargetDistributions.pLADDc second parameter has"...
-                  +" to be positive for von Mises distribution.")
+            error(['TargetDistributions.pLADDc second parameter has' ...
+                   ' to be positive for von Mises distribution.'])
         end
     case 'vonmisesmixturemodel'
         % Assure that second parameters are positive for both disrtibutions
         if pLADDc(2) <= 0 || pLADDc(4) <= 0
-            error("TargetDistributions.pLADDc second and fourth"...
-                  +" element have to be positive for von Mises"...
-                  +" distributions.")
+            error(['TargetDistributions.pLADDc second and fourth' ...
+                   ' element have to be positive for von Mises' ...
+                   ' distributions.'])
         end
         w = pLADDc(5); % mixture model weight
         % Check that the mixture model weight is between 0 and 1
         if w < 0 || w > 1
-            error("TargetDistributions.pLADDc mixture model weight"...
-                  +" is not on the interval [0,1].")
+            error(['TargetDistributions.pLADDc mixture model weight' ...
+                   ' is not on the interval [0,1].'])
         end
     case 'qsm'
-        % parameters have no effect for direction-wise qsm-based 
+        % parameters have no effect for direction-wise qsm-based
         % distribution
 end
 % Check if QSM-based LADD is configured correctly
@@ -267,64 +267,64 @@ if any([strcmp(TargetDistributions.dTypeLADDh,'qsm'), ...
         strcmp(TargetDistributions.dTypeLADDc,'qsm')])
     % Relative height
     if ~strcmp(TargetDistributions.dTypeLADDh,'qsm')
-        error("TargetDistributions.dTypeLADDh is not 'qsm'. " ...
-            + "If any of the dTypeLADD* are set to 'qsm' all of them " ...
-            + "have to be set to 'qsm'.")
+        error(['TargetDistributions.dTypeLADDh is not ''qsm''. ' ...
+               'If any of the dTypeLADD* are set to ''qsm'' all of them ' ...
+               'have to be set to ''qsm''.'])
     end
     % Relative distance
     if ~strcmp(TargetDistributions.dTypeLADDd,'qsm')
-        error("TargetDistributions.dTypeLADDd is not 'qsm'. " ...
-            + "If any of the dTypeLADD* are set to 'qsm' all of them " ...
-            + "have to be set to 'qsm'.")
+        error(['TargetDistributions.dTypeLADDd is not ''qsm''. ' ...
+               'If any of the dTypeLADD* are set to ''qsm'' all of them ' ...
+               'have to be set to ''qsm''.'])
     end
     % Compass direction
     if ~strcmp(TargetDistributions.dTypeLADDc,'qsm')
-        error("TargetDistributions.dTypeLADDc is not 'qsm'. " ...
-            + "If any of the dTypeLADD* are set to 'qsm' all of them " ...
-            + "have to be set to 'qsm'.")
+        error(['TargetDistributions.dTypeLADDc is not ''qsm''. ' ...
+               'If any of the dTypeLADD* are set to ''qsm'' all of them ' ...
+               'have to be set to ''qsm''.'])
     end
 end
 
 %% Check validity of LOD parameter functions
 % Assert that all fields are function handles
 if ~isa(TargetDistributions.fun_pLODinc,'function_handle')
-    error("TargetDistributions.fun_pLODinc has to be a function"...
-          +" handle.")
+    error(['TargetDistributions.fun_pLODinc has to be a function' ...
+           ' handle.'])
 end
 if ~isa(TargetDistributions.fun_pLODaz,'function_handle')
-    error("TargetDistributions.fun_pLODaz has to be a function handle.")
+    error('TargetDistributions.fun_pLODaz has to be a function handle.')
 end
 
 %% Check validity of LSD parameter function
 if ~isa(TargetDistributions.fun_pLSD,'function_handle')
-    error("TargetDistributions.fun_pLSD has to be a function"...
-          +" handle.")
+    error(['TargetDistributions.fun_pLSD has to be a function' ...
+           ' handle.'])
 end
 
 %% Check the leaf base geometry and petiole length limits
 if size(LeafProperties.vertices,2) ~= 3
-    error("LeafProperties.vertices should have a size (nVertices x 3).")
+    error('LeafProperties.vertices should have a size (nVertices x 3).')
 end
 if size(LeafProperties.triangles,2) ~= 3
-    error("LeafProperties.triangles should have a size (nTriangles x 3).")
+    error('LeafProperties.triangles should have a size (nTriangles x 3).')
 end
-if max(LeafProperties.triangles,[],'all') > size(LeafProperties.vertices,1)
-    error("LeafProperties.triangles refers to too large vertice indices.")
+if max(LeafProperties.triangles(:)) > size(LeafProperties.vertices,1)
+    error('LeafProperties.triangles refers to too large vertice indices.')
 end
 if any(LeafProperties.petioleLengthLimits < 0) || ...
         ~all(LeafProperties.petioleLengthLimits ...
              == sort(LeafProperties.petioleLengthLimits))
-    error("LeafProperties.petioleLengthLimits can contain only positive"...
-          +" values in ascending order.")
+    error(['LeafProperties.petioleLengthLimits can contain only positive' ...
+           ' values in ascending order.'])
 end
 if length(LeafProperties.petioleLengthLimits) ~= 2
-    error("LeafProperties.petioleLengthLimits can contain only two elements.")
+    error('LeafProperties.petioleLengthLimits can contain only two elements.')
 end
 
 %% Total leaf area
 % Assert that total leaf area is positive
 if totalLeafArea <= 0
-    error("totalLeafArea has to be positive.")
+    error('totalLeafArea has to be positive.')
 end
 
 end

@@ -23,6 +23,15 @@ function [NewCylinderParameters,originalIndex] = preprocess_cylinders(...
 lMin = lengthLimits(1);
 lMax = lengthLimits(end);
 
+% Length type as logical flags. Octave has no `string` type, so
+% `lengthType == 'absolute'` would be an elementwise comparison of two char
+% rows and would fail whenever they differ in length.
+isAbsLen = strcmp(lengthType,'absolute');
+isRelLen = strcmp(lengthType,'relative branch');
+if ~(isAbsLen || isRelLen)
+    error('lengthType has to be ''absolute'' or ''relative branch''.');
+end
+
 % Read cylinder parameters (unsorted)
 relativeHeight_US   = CylinderParameters.relative_height;
 relativePosition_US = CylinderParameters.relative_position;
@@ -55,7 +64,7 @@ for iBranch = 1:max(branchIndex_US)
     % Vector indices of cylinders in branch with current branch index
     indBranch = (branchIndex_US == iBranch);
     % Skip branch if there are no cylinders
-    if not(any(indBranch))
+    if ~any(indBranch)
         continue
     end
     % The permutation of indices to sorting the cylinders of the branch
@@ -90,8 +99,9 @@ midPoint = startPoint + 0.5.*cylLength.*cylAxis;
 endPoint = startPoint + cylLength.*cylAxis;
 
 % Maximum and minimum height of a cylinder
-maxHeight = max([startPoint(:,3) midPoint(:,3) endPoint(:,3)],[],'all');
-minHeight = min([startPoint(:,3) midPoint(:,3) endPoint(:,3)],[],'all');
+allHeights = [startPoint(:,3) midPoint(:,3) endPoint(:,3)];
+maxHeight = max(allHeights(:));
+minHeight = min(allHeights(:));
 
 % Total number of cylinders before preprocessing
 nCyl = size(cylLength,1);
@@ -128,10 +138,10 @@ for iCyl = 1:nCyl
     end
 
     % Check if cylinder is too long or too short
-    if lengthType == "absolute"
+    if isAbsLen
         cylTooLong  = (cylLength(iCyl) > lMax);
         cylTooShort = (cylLength(iCyl) < lMin);
-    elseif lengthType == "relative branch"
+    else
         if indexInBranch(iCyl) == 1
             cylRelLen = relativePosition(iCyl);
         else
@@ -142,30 +152,29 @@ for iCyl = 1:nCyl
     end
     
     % Cut too long cylinders into multiple shorter ones
-    if cylTooLong == true
-        if lengthType == "absolute"
-            k = ceil(cylLength(iCyl)/lMax);
-        elseif lengthType == "relative branch"
-            k = ceil(cylRelLen/lMax);
+    if cylTooLong
+        if isAbsLen
+            kkSplit = ceil(cylLength(iCyl)/lMax);
+        else
+            kkSplit = ceil(cylRelLen/lMax);
         end
-        newLen = cylLength(iCyl)/k;
+        newLen = cylLength(iCyl)/kkSplit;
         % Make sure the cylinders are longer than the minimum required
         % lenght, otherwise accept the original cylinder
-        longerThanMinimum = false;
-        if lengthType == "absolute"
+        if isAbsLen
             longerThanMinimum = (newLen > lMin);
-        elseif lengthType == "relative branch"
-            longerThanMinimum = (cylRelLen/k > lMin);
+        else
+            longerThanMinimum = (cylRelLen/kkSplit > lMin);
         end
-        if longerThanMinimum == true
-            for ii = 1:k
+        if longerThanMinimum
+            for ii = 1:kkSplit
                 newInd = newInd + 1;
                 % New start point
                 sp = startPoint(iCyl,:) + (ii-1)*newLen*cylAxis(iCyl,:);
                 % New mid point
                 mp = sp + 0.5*newLen*cylAxis(iCyl,:);
                 % Mark last cylinder if necessary
-                if isLast(iCyl) == true && ii == k
+                if isLast(iCyl) && ii == kkSplit
                     il = true;
                 else
                     il = false;
@@ -174,16 +183,16 @@ for iCyl = 1:nCyl
                 rh = (mp(3)-minHeight)/(maxHeight-minHeight);
                 % Find the relative position in branch
                 if iCyl == 1
-                    rp = (ii/k)*relativePosition(iCyl);
+                    rp = (ii/kkSplit)*relativePosition(iCyl);
                 elseif branchIndex(iCyl) ~= branchIndex(iCyl-1)
-                    rp = (ii/k)*relativePosition(iCyl);
+                    rp = (ii/kkSplit)*relativePosition(iCyl);
                 else 
                     df = relativePosition(iCyl) - relativePosition(iCyl-1);
-                    rp = (ii/k)*df;
+                    rp = (ii/kkSplit)*df;
                 end
                 % Set the new cylinder parameter values
                 if rh > 1 || rh < 0
-                    error("Invalid relative height for a cylinder")
+                    error('Invalid relative height for a cylinder')
                 end
                 newRelativeHeight(newInd)   = rh;
                 newRelativePosition(newInd) = rp;
@@ -201,7 +210,7 @@ for iCyl = 1:nCyl
             end
             % Increment index in branch counter
             bi = branchIndex(iCyl);
-            iibCounter(bi) = iibCounter(bi) + (k-1); 
+            iibCounter(bi) = iibCounter(bi) + (kkSplit-1);
         else
             % Include the cylinder in original length
             newInd = newInd + 1;
@@ -219,8 +228,7 @@ for iCyl = 1:nCyl
             originalIndex(newInd)       = ogIndices(iCyl);
         end
 
-
-    elseif cylTooShort == true
+    elseif cylTooShort
         % Branch index of the current cylinder
         biCyl = branchIndex(iCyl);
         % Combined length of the included cylinders
@@ -231,14 +239,15 @@ for iCyl = 1:nCyl
         else
             biNext = -1;
         end
+        % Total length of the branch (only needed in relative mode)
+        branchLength = sum(cylLength(branchIndex == biCyl));
         % Cylinder index counter
         ii = iCyl;
         % Combine cylinders until minimum length is achieved or the
         % cylinders in branch run out
-        if lengthType == "absolute"
+        if isAbsLen
             combLenUnderMin = (combLen < lMin);
-        elseif lengthType == "relative branch"
-            branchLength = sum(cylLength(branchIndex == biCyl));
+        else
             combLenUnderMin = (combLen/branchLength < lMin);
         end
         while combLenUnderMin && biNext == biCyl
@@ -247,9 +256,9 @@ for iCyl = 1:nCyl
             % Combine next cylinder
             combLen = combLen + cylLength(ii);
             % Check if combined length is still under minimum length
-            if lengthType == "absolute"
+            if isAbsLen
                 combLenUnderMin = (combLen < lMin);
-            elseif lengthType == "branch relative"
+            else
                 combLenUnderMin = (combLen/branchLength < lMin);
             end
             % Update branch index of the next cylinder
@@ -271,7 +280,7 @@ for iCyl = 1:nCyl
         newRelativeHeight(newInd)   = (newMidPoint(3)-minHeight) ...
                                       /(maxHeight-minHeight);
         newRelativePosition(newInd) = relativePosition(ii);
-        newBranchOrder(newInd)      = biCyl;
+        newBranchOrder(newInd)      = branchOrder(iCyl);
         newCylAxis(newInd,:)        = newAxis;
         newCylLength(newInd)        = newLength;
         newCylRadius(newInd)        = newRadius;
