@@ -1,3 +1,41 @@
+# LeafGen Octave port
+
+This is an (incomplete) port of the LeafGen MATLAB package to GNU Octave. 
+
+The purpose is to simplify deployment of LeafGen as part of the virtual forest radiative transfer package.
+
+## New features
+
+The port also adds:
+
+- cli entrypoint that takes config as JSON
+- docker image
+
+### Cli usage
+
+`./qsm_direct_cli.m qsm_direct_config.example.json`
+
+See the example config file for details on the parameters.
+
+### Docker usage
+
+`docker run --rm -ti leafgen:1.4.0 bash`
+
+
+## Changes
+
+Mainly minor syntax changes to make the code compatible with Octave. The main differences are:
+- double quotes to single quotes
+- use `strcmp` instead of `==` for string comparison
+- don't use `+` for string contatenation.
+
+## Missing features
+
+- All visualization related functionality is missing, as it is beyond the scope of this port.
+- Testing non qsm-direct method approaches.
+
+
+
 # LeafGen: Foliage generation for QSMs and point clouds
 
 ## Description
