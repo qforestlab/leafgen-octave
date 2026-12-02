@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/qforestlab/leafgen-octave/main/src/qsm_direct_config_schema.json",
   "qsmInputFile": "example-data/ExampleQSM.mat",
   "leafProperties": {
     "vertices": [
@@ -21,12 +22,18 @@
     "dTypeLADDc": "vonmises",
     "pLADDc": [0.7853981633974483, 0.2],
     "dTypeLODinc": "dewit",
-    "pLODinc": [1, 2],
+    "pLODinc": "[1, 2]",
     "dTypeLODaz": "uniform",
-    "pLODaz": [],
+    "pLODaz": "[]",
     "dTypeLSD": "normal",
-    "pLSD": [0.014, 0.0000000625]
+    "pLSD": "[0.014, 0.0000000625]"
   },
   "totalLeafArea": 60,
+  "preventIntersections": true,
+  "overSamplingFactor": 2,
+  "leafDirection": {
+    "petioleDirectionDistribution": "1"
+  },
+  "leaflessBranchInds": [1],
   "outputLeavesFile": "leaves_export.obj"
 }

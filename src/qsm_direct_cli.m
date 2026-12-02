@@ -11,9 +11,12 @@ function config = load_config(configPath)
     config = jsondecode(fileread(configPath));
     requireFields(config,{'qsmInputFile','leafProperties', ...
         'targetDistributions','totalLeafArea','outputLeavesFile', ...
+        'preventIntersections','overSamplingFactor','leafDirection', ...
+        'leaflessBranchInds', ...
         }, 'configuration')
     requireFields(config.leafProperties, ...
         {'vertices','triangles','petioleLengthLimits'},'leafProperties')
+    requireFields(config.leafDirection,{},'leafDirection')
     requireFields(config.targetDistributions, ...
         {'dTypeLADDh','pLADDh','dTypeLADDd','pLADDd', ...
         'dTypeLADDc','pLADDc','dTypeLODinc','pLODinc', ...
@@ -27,15 +30,45 @@ function config = load_config(configPath)
     pLODinc = TargetDistributions.pLODinc;
     pLODaz = TargetDistributions.pLODaz;
     pLSD = TargetDistributions.pLSD;
-    TargetDistributions.fun_pLODinc = @(h,d,c) pLODinc;
-    TargetDistributions.fun_pLODaz = @(h,d,c) pLODaz;
-    TargetDistributions.fun_pLSD = @(h,d,c) pLSD;
+    TargetDistributions.fun_pLODinc = str2func(sprintf('@(h,d,c) %s', pLODinc));
+    TargetDistributions.fun_pLODaz = str2func(sprintf('@(h,d,c) %s', pLODaz));
+    TargetDistributions.fun_pLSD = str2func(sprintf('@(h,d,c) %s', pLSD));
     config.targetDistributions = TargetDistributions;
     config.leafProperties = LeafProperties;
+
+    leafDirection = config.leafDirection;
+    
+    % Handle the arugments that needs to be passed as varargin
+    hasPetioleDistribution = ...
+        isfield(leafDirection,'petioleDirectionDistribution');
+    hasPhyllotaxis = isfield(leafDirection,'phyllotaxis');
+    if hasPetioleDistribution == hasPhyllotaxis
+        error(['leafDirection must contain exactly one of ' ...
+               '"petioleDirectionDistribution" or "phyllotaxis".'])
+    end
+
+    optionalArgs = {'preventintersections',config.preventIntersections, ...
+                    'oversamplingFactor',config.overSamplingFactor, 'leaflessbranchinds',config.leaflessBranchInds};
+    if hasPetioleDistribution
+        petioleDistribution = leafDirection.petioleDirectionDistribution;
+        if ~ischar(petioleDistribution)
+            error(['leafDirection.petioleDirectionDistribution must be ' ...
+                   'an Octave expression string.'])
+        end
+        optionalArgs(end+1:end+2) = ...
+            {'petioledirectiondistribution', ...
+             str2func(sprintf('@(phi,len,rad,inc,az) %s', ...
+                              petioleDistribution))};
+    else
+        optionalArgs(end+1:end+2) = {'phyllotaxis',leafDirection.phyllotaxis};
+    end
+
+    config.optionalArgs = optionalArgs;
 
     fprintf('Loaded configuration:\n');
     disp(config);
 end
+
 
 function requireFields(value,requiredFields,objectName)
     if ~isstruct(value) || ~isscalar(value)
@@ -63,7 +96,8 @@ function main()
 
 
     [Leaves,QSMbc] = generate_foliage_qsm_direct(config.QSM,config.targetDistributions, ...
-                                                config.leafProperties,config.totalLeafArea);
+                                                config.leafProperties,config.totalLeafArea, ...
+                                                config.optionalArgs{:});
 
     precision = 5                                             
     % Exporting to obj files

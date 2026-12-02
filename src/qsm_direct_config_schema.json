@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QSM direct configuration",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URL of this configuration's JSON Schema."
+    },
+    "qsmInputFile": {
+      "type": "string",
+      "description": "Path to the input QSM file."
+    },
+    "leafProperties": {
+      "type": "object",
+      "properties": {
+        "vertices": {
+          "type": "array",
+          "description": "Leaf mesh vertices as three-dimensional coordinates.",
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "triangles": {
+          "type": "array",
+          "description": "Leaf mesh triangles as one-based vertex indices.",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "petioleLengthLimits": {
+          "type": "array",
+          "description": "Minimum and maximum petiole lengths.",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": ["vertices", "triangles", "petioleLengthLimits"],
+      "additionalProperties": false
+    },
+    "targetDistributions": {
+      "type": "object",
+      "properties": {
+        "dTypeLADDh": {
+          "type": "string",
+          "description": "Distribution type for LADD by height.",
+          "enum": [
+            "uniform", "polynomial", "polynomialmixture",
+            "weibull", "weibullmixture", "beta", "betamixture", "qsm"
+          ]
+        },
+        "pLADDh": {
+          "type": "array",
+          "description": "Numeric parameters for the LADD height distribution specified by `dTypeLADDh`.",
+          "items": { "type": "number" },
+          "examples": [[6, 2]]
+        },
+        "dTypeLADDd": {
+          "type": "string",
+          "description": "Distribution type for LADD by distance.",
+          "enum": [
+            "uniform", "polynomial", "polynomialmixture",
+            "weibull", "weibullmixture", "beta", "betamixture", "qsm"
+          ]
+        },
+        "pLADDd": {
+          "type": "array",
+          "description": "Numeric parameters for the LADD distance distribution specified by `dTypeLADDd`.",
+          "items": { "type": "number" },
+          "examples": [[3, 1]]
+        },
+        "dTypeLADDc": {
+          "type": "string",
+          "description": "Distribution type for LADD by compass direction.",
+          "enum": ["uniform", "vonmises", "vonmisesmixture", "qsm"]
+        },
+        "pLADDc": {
+          "type": "array",
+          "description": "Numeric parameters for the LADD compass-direction distribution specified by `dTypeLADDc`.",
+          "items": { "type": "number" },
+          "examples": [[0.7853981633974483, 0.2]]
+        },
+        "dTypeLODinc": {
+          "type": "string",
+          "description": "Distribution type for leaf inclination.",
+          "enum": ["uniform", "spherical", "dewit", "beta", "constant"]
+        },
+        "pLODinc": {
+          "type": "string",
+          "description": "Octave expression evaluated as @(h,d,c) <value>.",
+          "examples": ["[1, 2]", "[]"]
+        },
+        "dTypeLODaz": {
+          "type": "string",
+          "description": "Distribution type for leaf azimuth.",
+          "enum": ["uniform", "vonmises", "constant"]
+        },
+        "pLODaz": {
+          "type": "string",
+          "description": "Octave expression evaluated as @(h,d,c) <value>.",
+          "examples": ["[pi, 0.01]", "[]"]
+        },
+        "dTypeLSD": {
+          "type": "string",
+          "description": "Distribution type for leaf size.",
+          "enum": ["uniform", "normal"]
+        },
+        "pLSD": {
+          "type": "string",
+          "description": "Octave expression evaluated as @(h,d,c) <value>.",
+          "examples": ["[0.014, 0.0000000625]", "0.014"]
+        }
+      },
+      "required": [
+        "dTypeLADDh", "pLADDh",
+        "dTypeLADDd", "pLADDd",
+        "dTypeLADDc", "pLADDc",
+        "dTypeLODinc", "pLODinc",
+        "dTypeLODaz", "pLODaz",
+        "dTypeLSD", "pLSD"
+      ],
+      "additionalProperties": false
+    },
+    "totalLeafArea": {
+      "type": "number",
+      "description": "Total leaf area to generate."
+    },
+    "preventIntersections": {
+      "type": "boolean",
+      "description": "Whether to prevent intersections between generated leaves."
+    },
+    "overSamplingFactor": {
+      "type": "number",
+      "description": "Candidate leaf area multiplier; must be greater than 1.",
+      "exclusiveMinimum": 1
+    },
+    "leafDirection": {
+      "type": "object",
+      "description": "Select either a petiole direction distribution or phyllotaxis.",
+      "oneOf": [
+        {
+          "properties": {
+            "petioleDirectionDistribution": {
+              "type": "string",
+              "description": "Octave expression evaluated as @(phi,len,rad,inc,az) <value>."
+            }
+          },
+          "required": ["petioleDirectionDistribution"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "phyllotaxis": {
+              "type": "object",
+              "description": "Phyllotaxis configuration passed to the leaf orientation sampler."
+            }
+          },
+          "required": ["phyllotaxis"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "leaflessBranchInds": {
+      "type": "array",
+      "description": "Branch indices to leave without foliage.",
+      "items": { "type": "integer" }
+    },
+    "outputLeavesFile": {
+      "type": "string",
+      "description": "Path to the generated leaves output file."
+    }
+  },
+  "required": [
+    "qsmInputFile",
+    "leafProperties",
+    "targetDistributions",
+    "totalLeafArea",
+    "preventIntersections",
+    "overSamplingFactor",
+    "leafDirection",
+    "leaflessBranchInds",
+    "outputLeavesFile"
+  ],
+  "additionalProperties": false
+}
