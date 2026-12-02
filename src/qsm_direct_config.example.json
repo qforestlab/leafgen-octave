@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/qforestlab/leafgen-octave/main/src/qsm_direct_config_schema.json",
+  "$schema": "./qsm_direct_config_schema.json",
   "qsmInputFile": "example-data/ExampleQSM.mat",
   "leafProperties": {
     "vertices": [

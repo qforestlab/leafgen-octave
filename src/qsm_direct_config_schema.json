@@ -149,7 +149,7 @@
           "properties": {
             "petioleDirectionDistribution": {
               "type": "string",
-              "description": "Octave expression evaluated as @(phi,len,rad,inc,az) <value>."
+              "description": "Octave expression evaluated as @(x,len,rad,inc,az) <value>."
             }
           },
           "required": ["petioleDirectionDistribution"],
