@@ -2,10 +2,7 @@
 % mycmd.m  — invoke as: leafgen_qsm_direct path/qsm.mat path/config.json
 
 % Include the LeafGen source directory in the search path
-addpath(genpath(pwd))
-
-
-
+addpath(genpath(fileparts(mfilename('fullpath'))))
 
 function config = load_config(configPath)
     config = jsondecode(fileread(configPath));
