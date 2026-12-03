@@ -139,7 +139,7 @@
     "overSamplingFactor": {
       "type": "number",
       "description": "Candidate leaf area multiplier; must be greater than 1.",
-      "exclusiveMinimum": 1
+      "minimum": 1
     },
     "leafDirection": {
       "type": "object",
