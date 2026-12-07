@@ -30,7 +30,7 @@
   },
   "totalLeafArea": 60,
   "preventIntersections": true,
-  "overSamplingFactor": 1,
+  "overSamplingFactor": 1.000000000001,
   "leafDirection": {
     "petioleDirectionDistribution": "1"
   },
