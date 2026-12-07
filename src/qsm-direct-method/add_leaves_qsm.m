@@ -66,6 +66,9 @@ nAccepted = 0;
 
 % Total area of accepted leaves
 areaAccepted = 0;
+% Print simple progress information
+nextProgress = 10;
+startTime = tic;
 
 % Randomize the order of transform configurations
 jTransform = randperm(nTransform);
@@ -231,6 +234,15 @@ for iLeaf = 1:nLeafCandidate
         % Increase count and total area.
         nAccepted = nAccepted + 1;
         areaAccepted = areaAccepted + leafArea;
+
+        progress = 100 * areaAccepted / totalLeafArea;
+        if progress >= nextProgress
+            elapsedSeconds = toc(startTime);
+            etaSeconds = elapsedSeconds * max(0, 100 - progress) / progress;
+            fprintf('Leaf-area progress: %.1f%% (%.3f / %.3f); ETA %.0f s\n', ...
+                    progress, areaAccepted, totalLeafArea, etaSeconds);
+            nextProgress = 10 * (floor(progress / 10) + 1);
+        end
         
         % Skip remaining transform configurations.
         break;
