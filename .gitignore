@@ -5,3 +5,4 @@ src/leaves_export.obj
 src/qsm_export.obj
 src/NewLeafCylinderLibrary.mat
 src/example-scripts/
+src/build/

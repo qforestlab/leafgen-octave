@@ -14,15 +14,87 @@ The port also adds:
 
 ### Cli usage
 
-`./qsm_direct_cli.m qsm_direct_config.example.json`
+From the `src/` directory, invoke the CLI function with the config file:
+
+```sh
+octave --quiet --eval "qsm_direct_cli('qsm_direct_config.example.json')"
+matlab -batch "qsm_direct_cli('qsm_direct_config.example.json')"
+```
 
 See the example config file for details on the parameters.
 
-### Docker usage
+### Build a standalone executable
 
-`docker run --rm -ti ghcr.io/qforestlab/leafgen:latest bash`
+With MATLAB Compiler installed, build from the repository root:
 
-The image is published to GitHub Container Registry on pushes to `main` and for version tags (`v*`). Each push publishes a `latest` tag; version-tag pushes also publish the matching version tag.
+```sh
+matlab -batch "run('src/compile.m')"
+```
+
+The executable is written to `src/build/leafgen_qsm_direct`. From `src/`, run
+it through MATLAB Compiler's generated launcher, passing the MATLAB Runtime
+installation root and the config file:
+
+```sh
+build/run_leafgen_qsm_direct.sh /path/to/MATLAB_Runtime qsm_direct_config.example.json
+```
+
+The target machine must have a compatible MATLAB Runtime installed. The raw
+executable can be run directly when the Runtime libraries are on the library
+loader path.
+
+### Docker images
+
+Choose the Octave image to use the source tree, or the MATLAB Runtime image to
+run the compiled CLI.
+
+#### Octave
+
+Build the image from the repository root:
+
+```sh
+docker build -t leafgen-octave .
+```
+
+Start a shell in the image:
+
+```sh
+docker run --rm -it leafgen-octave bash
+```
+
+The GitHub Actions workflow publishes this image to GHCR on pushes to `main`
+and version tags (`v*`):
+
+```sh
+docker run --rm -it ghcr.io/qforestlab/leafgen-octave:latest bash
+```
+
+#### MATLAB Runtime
+
+First compile the CLI as described above, then build the Runtime-only image
+from the repository root:
+
+```sh
+docker build -f Dockerfile.matlab -t leafgen-matlab .
+```
+
+From `src/`, run the compiled CLI with the config and input data mounted:
+
+```sh
+docker run --rm -v "$PWD:/workspace" \
+  leafgen-matlab qsm_direct_config.example.json
+```
+
+The same command can use the GHCR image:
+
+```sh
+docker run --rm -v "$PWD:/workspace" \
+  ghcr.io/qforestlab/leafgen-matlab:latest qsm_direct_config.example.json
+```
+
+This image uses MATLAB Runtime R2026b; it does not include full MATLAB or
+require a MATLAB license to run the compiled app. Runtime license acceptance is
+configured in the image. No X11 display or GPU libraries are needed.
 
 
 ## Changes

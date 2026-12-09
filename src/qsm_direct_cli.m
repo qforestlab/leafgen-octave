@@ -1,8 +1,25 @@
-#!/usr/bin/octave-cli -qf
-% mycmd.m  — invoke as: leafgen_qsm_direct path/qsm.mat path/config.json
+function qsm_direct_cli(configPath)
+% Invoke with: qsm_direct_cli('path/config.json')
 
 % Include the LeafGen source directory in the search path
 addpath(genpath(fileparts(mfilename('fullpath'))))
+
+    if nargin ~= 1
+        error('Usage: qsm_direct_cli(configFile)')
+    end
+    if ~isfile(configPath)
+        error('Configuration file not found: %s', configPath)
+    end
+
+    config = load_config(configPath);
+
+    [Leaves,~] = generate_foliage_qsm_direct(config.QSM, ...
+        config.targetDistributions,config.leafProperties, ...
+        config.totalLeafArea,config.optionalArgs{:});
+
+    precision = 5;
+    Leaves.export_geometry('OBJ',true,config.outputLeavesFile,precision);
+end
 
 function config = load_config(configPath)
     config = jsondecode(fileread(configPath));
@@ -50,7 +67,7 @@ function config = load_config(configPath)
         petioleDistribution = leafDirection.petioleDirectionDistribution;
         if ~ischar(petioleDistribution)
             error(['leafDirection.petioleDirectionDistribution must be ' ...
-                   'an Octave expression string.'])
+                   'a MATLAB/Octave expression string.'])
         end
         optionalArgs(end+1:end+2) = ...
             {'petioledirectiondistribution', ...
@@ -78,28 +95,3 @@ function requireFields(value,requiredFields,objectName)
         end
     end
 end
-
-function main()
-    if numel(argv()) < 1
-    error('usage: leafgen_qsm_direct <configFile>');
-    end
-
-    configPath = argv(){1};
-    if ~isfile(configPath)
-    error('Configuration file not found: %s', configPath);
-    end
-
-    config = load_config(configPath);
-
-
-    [Leaves,QSMbc] = generate_foliage_qsm_direct(config.QSM,config.targetDistributions, ...
-                                                config.leafProperties,config.totalLeafArea, ...
-                                                config.optionalArgs{:});
-
-    precision = 5                                             
-    % Exporting to obj files
-    Leaves.export_geometry('OBJ',true,config.outputLeavesFile,precision);
-
-end 
-
-main()
