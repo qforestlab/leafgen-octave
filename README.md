@@ -10,6 +10,7 @@ The port also adds:
 
 - cli entrypoint that takes config as JSON
 - docker image
+- print progress with ETA
 
 ### Cli usage
 
